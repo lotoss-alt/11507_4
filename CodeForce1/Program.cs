@@ -1,63 +1,66 @@
 ﻿using System;
 
-class Program
+namespace Sahir
 {
-    static void Main()
+    class Program
     {
-        string[] input = Console.ReadLine().Split();
-        int n = int.Parse(input[0]);
-        int m = int.Parse(input[1]);
-
-        string[] building = new string[n];
-        int topFloor = -1;
-
-        for (int i = 0; i < n; i++)
+        static void Main()
         {
-            building[i] = Console.ReadLine();
-            
-            if (topFloor == -1 && building[i].Contains('1'))
+            string[] input = Console.ReadLine().Split();
+            int n = int.Parse(input[0]);
+            int m = int.Parse(input[1]);
+
+            string[] building = new string[n];
+            int topFloor = -1;
+
+            for (int i = 0; i < n; i++)
             {
-                topFloor = i;
-            }
-        }
+                building[i] = Console.ReadLine();
 
-        if (topFloor == -1)
-        {
-            Console.WriteLine(0);
-            return;
-        }
-
-        int dpLeft = 0; 
-        int dpRight = 1000000; 
-
-        for (int i = n - 1; i > topFloor; i--)
-        {
-            int leftMost = building[i].IndexOf('1');
-            int rightMost = building[i].LastIndexOf('1');
-
-            int nextDpLeft, nextDpRight;
-
-            if (leftMost == -1) 
-            {
-                nextDpLeft = Math.Min(dpLeft + 1, dpRight + m + 2);
-                nextDpRight = Math.Min(dpRight + 1, dpLeft + m + 2);
-            }
-            else
-            {
-                nextDpLeft = Math.Min(dpLeft + 2 * rightMost + 1, dpRight + m + 2);
-                nextDpRight = Math.Min(dpRight + 2 * (m + 1 - leftMost) + 1, dpLeft + m + 2);
+                if (topFloor == -1 && building[i].Contains('1'))
+                {
+                    topFloor = i;
+                }
             }
 
-            dpLeft = nextDpLeft;
-            dpRight = nextDpRight;
+            if (topFloor == -1)
+            {
+                Console.WriteLine(0);
+                return;
+            }
+
+            int dpLeft = 0;
+            int dpRight = 1000000;
+
+            for (int i = n - 1; i > topFloor; i--)
+            {
+                int leftMost = building[i].IndexOf('1');
+                int rightMost = building[i].LastIndexOf('1');
+
+                int nextDpLeft, nextDpRight;
+
+                if (leftMost == -1)
+                {
+                    nextDpLeft = Math.Min(dpLeft + 1, dpRight + m + 2);
+                    nextDpRight = Math.Min(dpRight + 1, dpLeft + m + 2);
+                }
+                else
+                {
+                    nextDpLeft = Math.Min(dpLeft + 2 * rightMost + 1, dpRight + m + 2);
+                    nextDpRight = Math.Min(dpRight + 2 * (m + 1 - leftMost) + 1, dpLeft + m + 2);
+                }
+
+                dpLeft = nextDpLeft;
+                dpRight = nextDpRight;
+            }
+
+            int topLeftMost = building[topFloor].IndexOf('1');
+            int topRightMost = building[topFloor].LastIndexOf('1');
+
+            int ansFromLeft = dpLeft + topRightMost;
+            int ansFromRight = dpRight + (m + 1 - topLeftMost);
+
+            Console.WriteLine(Math.Min(ansFromLeft, ansFromRight));
         }
-
-        int topLeftMost = building[topFloor].IndexOf('1');
-        int topRightMost = building[topFloor].LastIndexOf('1');
-
-        int ansFromLeft = dpLeft + topRightMost;
-        int ansFromRight = dpRight + (m + 1 - topLeftMost);
-
-        Console.WriteLine(Math.Min(ansFromLeft, ansFromRight));
     }
 }
