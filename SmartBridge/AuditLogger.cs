@@ -1,4 +1,4 @@
-﻿namespace SmartBridge;
+namespace SmartBridge;
 
 public class AuditLogger
 {

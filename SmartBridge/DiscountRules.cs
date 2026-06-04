@@ -4,9 +4,12 @@ public class HighValueDiscountRule : IDiscountRule
 {
     public void Apply(Order order)
     {
-        if (order.TotalAmount > 1000)
+        var amountProperty = order.GetType().GetProperty("TotalAmount");
+        var amount = (decimal)amountProperty.GetValue(order);
+
+        if (amount > 1000)
         {
-            order.TotalAmount *= 0.9m; // 10% discount
+            amountProperty.SetValue(order, amount * 0.9m);
         }
     }
 }
@@ -15,10 +18,14 @@ public class WelcomeDiscountRule : IDiscountRule
 {
     public void Apply(Order order)
     {
-        // Simple rule: always apply a small discount for demonstration if it's a new order
-        if (order.Status == OrderStatus.New)
+        var statusProperty = order.GetType().GetProperty("Status");
+        var status = statusProperty.GetValue(order);
+
+        if (status.Equals(OrderStatus.New))
         {
-            order.TotalAmount -= 5;
+            var amountProperty = order.GetType().GetProperty("TotalAmount");
+            var amount = (decimal)amountProperty.GetValue(order);
+            amountProperty.SetValue(order, amount - 5);
         }
     }
 }

@@ -9,12 +9,10 @@ namespace SmartBridge
             OrderProcessor processor = new OrderProcessor();
             AuditLogger logger = new AuditLogger();
 
-            // Подписываем логгер на событие изменения состояния заказа
             processor.OnOrderStateChanged += logger.LogEvent;
 
             List<Order> batch = new List<Order>();
 
-            // Добавляем 10 заказов для проверки параллельной обработки
             for (int i = 1; i <= 10; i++)
             {
                 batch.Add(new Order 
@@ -24,10 +22,9 @@ namespace SmartBridge
                 });
             }
 
-            // Добавляем некорректный заказ для проверки валидации
             batch.Add(new Order
             {
-                UserEmail = "", // Ошибка: поле пустое
+                UserEmail = "", 
                 TotalAmount = 500
             });
 
@@ -38,7 +35,10 @@ namespace SmartBridge
             Console.WriteLine("\nСтатистика:");
             foreach (var order in batch)
             {
-                Console.WriteLine($"Заказ {order.Id.ToString().Substring(0, 8)}: Статус = {order.Status}, Итоговая сумма = {order.TotalAmount:C}");
+                var id = order.GetType().GetProperty("Id").GetValue(order).ToString();
+                var status = order.GetType().GetProperty("Status").GetValue(order);
+                var amount = order.GetType().GetProperty("TotalAmount").GetValue(order);
+                Console.WriteLine($"Заказ {id.Substring(0, 8)}: Статус = {status}, Итоговая сумма = {amount:C}");
             }
 
             Console.WriteLine("\nНажмите любую клавишу для выхода...");

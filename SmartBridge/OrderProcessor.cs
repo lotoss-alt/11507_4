@@ -47,7 +47,10 @@ public class OrderProcessor
 
     public async Task SendToDeliveryAsync(Order order)
     {
-        if (order.Status != OrderStatus.Paid)
+        var statusProperty = order.GetType().GetProperty("Status");
+        var statusValue = statusProperty.GetValue(order);
+
+        if (!statusValue.Equals(OrderStatus.Paid))
         {
             OnOrderStateChanged?.Invoke(order.Id, "Ошибка: заказ не оплачен.");
             throw new InvalidOperationException("Заказ должен быть оплачен перед отправкой в доставку.");
@@ -58,15 +61,14 @@ public class OrderProcessor
         {
             await Task.Delay(500);
 
-            // Симуляция ошибки 1%
             if (_random.Next(1, 101) == 1)
             {
-                order.Status = OrderStatus.Failed;
+                statusProperty.SetValue(order, OrderStatus.Failed);
                 OnOrderStateChanged?.Invoke(order.Id, "Внешнее приложение ответило ошибкой.");
             }
             else
             {
-                order.Status = OrderStatus.Delivered;
+                statusProperty.SetValue(order, OrderStatus.Delivered);
                 OnOrderStateChanged?.Invoke(order.Id, "Доставка подтверждена.");
             }
         }
@@ -80,14 +82,13 @@ public class OrderProcessor
     {
         if (!ValidateOrder(order))
         {
-            order.Status = OrderStatus.Failed;
+            order.GetType().GetProperty("Status").SetValue(order, OrderStatus.Failed);
             return;
         }
 
         ApplyDiscounts(order);
 
-        // В рамках задания эмулируем оплату, чтобы можно было отправить в доставку
-        order.Status = OrderStatus.Paid;
+        order.GetType().GetProperty("Status").SetValue(order, OrderStatus.Paid);
         OnOrderStateChanged?.Invoke(order.Id, "Заказ оплачен.");
 
         try
@@ -96,7 +97,7 @@ public class OrderProcessor
         }
         catch (Exception ex)
         {
-            order.Status = OrderStatus.Failed;
+            order.GetType().GetProperty("Status").SetValue(order, OrderStatus.Failed);
             OnOrderStateChanged?.Invoke(order.Id, $"Критическая ошибка: {ex.Message}");
         }
     }
